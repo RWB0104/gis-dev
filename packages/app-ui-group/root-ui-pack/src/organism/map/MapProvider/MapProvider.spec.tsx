@@ -6,6 +6,7 @@
  */
 
 import { render, screen } from '@testing-library/react';
+import { useLocale } from 'next-intl';
 import { Map as OlMap } from 'ol';
 import { getUid } from 'ol/util';
 import { use } from 'react';
@@ -19,7 +20,12 @@ vi.mock('@gis-dev/openlayers-service-pack/hooks/map', () => ({
 	useMap: vi.fn()
 }));
 
+vi.mock('next-intl', () => ({
+	useLocale: vi.fn()
+}));
+
 const mockedUseMap = vi.mocked(useMap);
+const mockedUseLocale = vi.mocked(useLocale);
 
 function createMap(): OlMap {
 	const map = new OlMap();
@@ -41,6 +47,7 @@ function Consumer(): React.JSX.Element {
 describe('[@gis-dev/root-ui-pack] MapProvider', () => {
 	beforeEach(() => {
 		mockedUseMap.mockImplementation(() => createMap());
+		mockedUseLocale.mockReturnValue('ko');
 	});
 
 	afterEach(() => {
@@ -97,12 +104,14 @@ describe('[@gis-dev/root-ui-pack] MapProvider', () => {
 		expect(mockedUseMap).toHaveBeenCalledWith(options);
 	});
 
-	it('홈(/)으로 돌아가는 링크를 렌더링한다', () => {
+	it.each(['ko', 'en'])('현재 로케일(%s)의 홈으로 돌아가는 링크를 렌더링한다', (locale) => {
+		mockedUseLocale.mockReturnValue(locale);
+
 		render(<MapProvider />);
 
 		const link = screen.getByTestId('MapProvider').querySelector('a');
 
-		expect(link).toHaveAttribute('href', '/');
+		expect(link).toHaveAttribute('href', `/${locale}`);
 		expect(screen.getByTestId('MapProvider')).toContainElement(link);
 	});
 

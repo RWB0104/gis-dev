@@ -72,6 +72,11 @@ export interface TransactionBuildingInfo {
 	 * 이름
 	 */
 	name: string;
+
+	/**
+	 * 타임스탬프
+	 */
+	regDate: Date;
 }
 
 /**
@@ -85,7 +90,8 @@ export function getTransactionBuildingInfo(feature: FeatureLike): TransactionBui
 	return {
 		address: read(feature, 'address'),
 		id: `${feature.getId() ?? EMPTY}`,
-		name: read(feature, 'name')
+		name: read(feature, 'name'),
+		regDate: new Date(read(feature, 'reg_date'))
 	};
 }
 
@@ -227,7 +233,7 @@ export function describeWfsBuilding(feature: FeatureLike): FeatureDescription {
  * @returns {FeatureDescription} 제목과 표시 항목
  */
 export function describeTransactionBuilding(feature: FeatureLike): FeatureDescription {
-	const { address, id, name } = getTransactionBuildingInfo(feature);
+	const { address, id, regDate, name } = getTransactionBuildingInfo(feature);
 
 	return {
 		items: [
@@ -238,6 +244,14 @@ export function describeTransactionBuilding(feature: FeatureLike): FeatureDescri
 			{
 				label: '주소',
 				value: address
+			},
+			{
+				label: '등록시간',
+				value: formatDate(
+					({ year, month, date, hour, minute, second }) =>
+						`${year.text}-${month.text}-${date.text} ${hour.text}:${minute.text}:${second.text}`,
+					regDate
+				)
 			}
 		],
 		title: name

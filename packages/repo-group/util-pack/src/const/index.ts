@@ -5,7 +5,7 @@
  * @since 2026.10.19 월 13:51:43
  */
 
-export const API_URL = 'https://api.itcode.dev/geoserver';
+export const API_URL = 'https://geoserver.api.itcode.dev';
 
 export const EPSG = {
 	3857: 'EPSG:3857',

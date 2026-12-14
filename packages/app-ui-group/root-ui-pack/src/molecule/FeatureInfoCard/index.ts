@@ -5,8 +5,8 @@
  * @since 2026.10.23 금 16:57:54
  */
 
-import FeatureInfoCard, { type FeatureInfoCardItem, type FeatureInfoCardProps } from './FeatureInfoCard';
+import FeatureInfoCard, { type FeatureInfoCardProps } from './FeatureInfoCard';
 
 export default FeatureInfoCard;
 
-export type { FeatureInfoCardItem, FeatureInfoCardProps };
+export type { FeatureInfoCardProps };

@@ -12,7 +12,7 @@ import { API_URL, EPSG, LOCALES, SERVICE_TITLE, SERVICE_TITLE_TEMPLATE } from '#
 describe('[@gis-dev/util-pack] const', () => {
 	describe('API_URL 테스트', () => {
 		it('GeoServer API URL이다', () => {
-			expect(API_URL).toBe('https://api.itcode.dev/geoserver');
+			expect(API_URL).toBe('https://geoserver.api.itcode.dev');
 		});
 	});
 

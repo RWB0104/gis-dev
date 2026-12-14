@@ -83,10 +83,10 @@ describe('[@gis-dev/openlayers-service-pack] transaction', () => {
 			expect(xml).toContain('<address>서울</address>');
 		});
 
-		it('폴리곤이 하나면 gml:Polygon으로 SHAPE에 넣는다', () => {
+		it('폴리곤이 하나면 gml:Polygon으로 geom에 넣는다', () => {
 			const xml = getBuildingInsertXml({ address: 'a', name: 'n', polygons: [createPolygon()], srsName: SRS_NAME });
 
-			expect(xml).toContain('<SHAPE><gml:Polygon srsName="EPSG:3857">');
+			expect(xml).toContain('<geom><gml:Polygon srsName="EPSG:3857">');
 			expect(xml).toContain('<gml:posList>0 0 10 0 10 10 0 10 0 0</gml:posList>');
 			expect(xml).not.toContain('gml:MultiSurface');
 		});
@@ -99,7 +99,7 @@ describe('[@gis-dev/openlayers-service-pack] transaction', () => {
 				srsName: SRS_NAME
 			});
 
-			expect(xml).toContain('<SHAPE><gml:MultiSurface srsName="EPSG:3857">');
+			expect(xml).toContain('<geom><gml:MultiSurface srsName="EPSG:3857">');
 			expect(xml.match(/<gml:surfaceMember>/gu)).toHaveLength(2);
 		});
 
@@ -127,6 +127,16 @@ describe('[@gis-dev/openlayers-service-pack] transaction', () => {
 
 			expect(xml).toContain('<name>&lt;청사&gt;</name>');
 			expect(xml).toContain('<address>A&amp;B</address>');
+		});
+
+		it('삽입 시각을 reg_date에 ISO 형식으로 기록한다', () => {
+			vi.useFakeTimers({ now: new Date('2026-12-14T01:02:03.000Z') });
+
+			const xml = getBuildingInsertXml({ address: 'a', name: 'n', polygons: [createPolygon()], srsName: SRS_NAME });
+
+			vi.useRealTimers();
+
+			expect(xml).toContain('<reg_date>2026-12-14T01:02:03.000Z</reg_date>');
 		});
 
 		it('피처 요소가 WFS 네임스페이스에 속하지 않도록 기본 네임스페이스를 선언하지 않는다', () => {
@@ -166,12 +176,16 @@ describe('[@gis-dev/openlayers-service-pack] transaction', () => {
 			expect(xml).not.toContain('<wfs:Insert>');
 		});
 
-		it('name, address, SHAPE를 프로퍼티로 갱신한다', () => {
+		it('name, address, geom을 프로퍼티로 갱신한다', () => {
 			const xml = getBuildingUpdateXml(params);
 
 			expect(xml).toContain('<wfs:Name>name</wfs:Name><wfs:Value>청사</wfs:Value>');
 			expect(xml).toContain('<wfs:Name>address</wfs:Name><wfs:Value>서울</wfs:Value>');
-			expect(xml).toContain('<wfs:Name>SHAPE</wfs:Name><wfs:Value><gml:Polygon srsName="EPSG:3857">');
+			expect(xml).toContain('<wfs:Name>geom</wfs:Name><wfs:Value><gml:Polygon srsName="EPSG:3857">');
+		});
+
+		it('등록시간(reg_date)은 갱신하지 않는다', () => {
+			expect(getBuildingUpdateXml(params)).not.toContain('reg_date');
 		});
 
 		it('피쳐 ID 필터로 대상을 특정한다', () => {
@@ -191,7 +205,7 @@ describe('[@gis-dev/openlayers-service-pack] transaction', () => {
 			expect(xml).toContain('<wfs:Value>A&amp;B</wfs:Value>');
 		});
 
-		it('삽입 XML과 같은 SHAPE 조각을 사용한다', () => {
+		it('삽입 XML과 같은 geom 조각을 사용한다', () => {
 			const { id, ...insertParams } = params;
 
 			const pick = (xml: string): string | undefined => xml.match(POLYGON_XML_REGEX)?.[0];

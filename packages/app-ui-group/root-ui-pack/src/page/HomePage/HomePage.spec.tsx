@@ -60,7 +60,7 @@ describe('[@gis-dev/root-ui-pack] HomePage', () => {
 	it('프로젝트 제목을 렌더링한다', async () => {
 		await renderPage();
 
-		expect(screen.getByRole('heading', { level: 1, name: 'gis-dev' })).toBeInTheDocument();
+		expect(screen.getByRole('heading', { level: 1, name: 'OpenLayers Playground' })).toBeInTheDocument();
 	});
 
 	it('링크 그룹마다 섹션을 렌더링한다', async () => {

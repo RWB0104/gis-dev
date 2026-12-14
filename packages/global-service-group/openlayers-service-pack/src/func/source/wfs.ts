@@ -24,7 +24,7 @@ export const sejongBuildingSource = new VectorSource({
 			request: 'GetFeature',
 			service: 'WFS',
 			srsname: EPSG[3857],
-			typenames: 'TEST:buld_sejong',
+			typenames: 'openlayers:buld_sejong',
 			version: '2.0.0'
 		} satisfies GetFeatureV2Params)
 });
@@ -40,7 +40,7 @@ export const transactionSource = new VectorSource({
 			request: 'GetFeature',
 			service: 'WFS',
 			srsname: EPSG[3857],
-			typenames: 'TEST:buld_test',
+			typenames: 'openlayers:buld_test',
 			version: '2.0.0'
 		} satisfies GetFeatureV2Params)
 });
@@ -56,7 +56,7 @@ export const starbucksSource = new VectorSource({
 			request: 'GetFeature',
 			service: 'WFS',
 			srsname: EPSG[3857],
-			typenames: 'TEST:point_starbucks',
+			typenames: 'openlayers:point_starbucks',
 			version: '2.0.0'
 		} satisfies GetFeatureV2Params)
 });

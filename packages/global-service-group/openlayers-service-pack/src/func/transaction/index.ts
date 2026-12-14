@@ -40,7 +40,7 @@ function getBuildingItems({ address, name, polygons, srsName }: BuildingInsertPa
 	return [
 		{ tagName: 'name', type: 'string', value: name },
 		{ tagName: 'address', type: 'string', value: address },
-		{ tagName: 'SHAPE', type: 'xml', value: shape }
+		{ tagName: 'geom', type: 'xml', value: shape }
 	];
 }
 
@@ -83,12 +83,16 @@ export interface BuildingInsertParams {
 /**
  * 건물 삽입 WFS-T XML 반환 메서드
  *
+ * 등록시간(reg_date)은 삽입할 때만 기록한다.
+ *
  * @param {BuildingInsertParams} params BuildingInsertParams
  *
  * @returns {string} XML
  */
 export function getBuildingInsertXml(params: BuildingInsertParams): string {
-	return wfsInsertXml(LAYER_NAME, getBuildingItems(params));
+	const regDate: LayerItem = { tagName: 'reg_date', type: 'string', value: new Date().toISOString() };
+
+	return wfsInsertXml(LAYER_NAME, [...getBuildingItems(params), regDate]);
 }
 
 export interface BuildingUpdateParams extends BuildingInsertParams {

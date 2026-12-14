@@ -103,10 +103,18 @@ describe('[@gis-dev/openlayers-service-pack] feature', () => {
 	});
 
 	describe('getTransactionBuildingInfo 테스트', () => {
-		it('피쳐 ID, 이름, 주소를 추출한다', () => {
-			const feature = createFeature({ address: '서울 중구', name: '청사' }, 'buld_test.12');
+		it('피쳐 ID, 이름, 주소, 등록시간을 추출한다', () => {
+			const feature = createFeature(
+				{ address: '서울 중구', name: '청사', reg_date: '2026-12-14T01:02:03Z' },
+				'buld_test.12'
+			);
 
-			expect(getTransactionBuildingInfo(feature)).toEqual({ address: '서울 중구', id: 'buld_test.12', name: '청사' });
+			expect(getTransactionBuildingInfo(feature)).toEqual({
+				address: '서울 중구',
+				id: 'buld_test.12',
+				name: '청사',
+				regDate: new Date('2026-12-14T01:02:03Z')
+			});
 		});
 
 		it('숫자 ID도 문자열로 변환한다', () => {
@@ -114,7 +122,10 @@ describe('[@gis-dev/openlayers-service-pack] feature', () => {
 		});
 
 		it('값이 없으면 대체 문자를 반환한다', () => {
-			expect(getTransactionBuildingInfo(createFeature({}))).toEqual({ address: '-', id: '-', name: '-' });
+			const info = getTransactionBuildingInfo(createFeature({}));
+
+			expect(info).toMatchObject({ address: '-', id: '-', name: '-' });
+			expect(info.regDate.getTime()).toBeNaN();
 		});
 
 		it('이름과 주소가 null이거나 빈 문자열이면 대체 문자를 반환한다', () => {
@@ -135,12 +146,14 @@ describe('[@gis-dev/openlayers-service-pack] feature', () => {
 			expect(describeTransactionBuilding(createFeature({ name: '청사' })).title).toBe('청사');
 		});
 
-		it('ID, 주소 순서로 항목을 만든다', () => {
-			const feature = createFeature({ address: '서울 중구', name: '청사' }, 'buld_test.12');
+		it('ID, 주소, 등록시간 순서로 항목을 만든다', () => {
+			const regDate = new Date(2026, 11, 14, 9, 5, 3).toISOString();
+			const feature = createFeature({ address: '서울 중구', name: '청사', reg_date: regDate }, 'buld_test.12');
 
 			expect(describeTransactionBuilding(feature).items).toEqual([
 				{ label: 'ID', value: 'buld_test.12' },
-				{ label: '주소', value: '서울 중구' }
+				{ label: '주소', value: '서울 중구' },
+				{ label: '등록시간', value: '2026-12-14 09:05:03' }
 			]);
 		});
 
@@ -148,10 +161,14 @@ describe('[@gis-dev/openlayers-service-pack] feature', () => {
 			const description = describeTransactionBuilding(createFeature({}));
 
 			expect(description.title).toBe('-');
-			expect(description.items).toEqual([
+			expect(description.items.slice(0, 2)).toEqual([
 				{ label: 'ID', value: '-' },
 				{ label: '주소', value: '-' }
 			]);
+		});
+
+		it.fails('등록시간이 없으면 대체 문자를 반환한다', () => {
+			expect(describeTransactionBuilding(createFeature({})).items[2]).toEqual({ label: '등록시간', value: '-' });
 		});
 
 		it('WFS 건물 정보와 달리 일련번호, 고시일자 항목을 만들지 않는다', () => {

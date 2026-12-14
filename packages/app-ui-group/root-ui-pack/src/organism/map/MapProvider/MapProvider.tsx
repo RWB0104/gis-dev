@@ -11,6 +11,7 @@ import 'ol/ol.css';
 
 import { ChevronLeftIcon } from 'lucide-react';
 import Link from 'next/link';
+import { useLocale } from 'next-intl';
 import type { MapOptions } from 'ol/Map';
 import { type DetailedHTMLProps, type HTMLAttributes, useEffect, useRef } from 'react';
 
@@ -37,6 +38,7 @@ export interface MapProviderProps extends DetailedHTMLProps<HTMLAttributes<HTMLE
  */
 export default function MapProvider({ options, className, children, ...props }: MapProviderProps): React.JSX.Element {
 	const map = useMap(options);
+	const locale = useLocale();
 
 	const ref = useRef<HTMLElement>(null);
 
@@ -68,7 +70,7 @@ export default function MapProvider({ options, className, children, ...props }: 
 					className="absolute top-2 left-2 z-10"
 					nativeButton={false}
 					render={
-						<Link href="/">
+						<Link href={`/${locale}`}>
 							<ChevronLeftIcon />
 						</Link>
 					}
