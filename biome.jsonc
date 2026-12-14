@@ -24,7 +24,7 @@
 	},
 	"extends": ["@itcode-dev/biome-config"],
 	"files": {
-		"includes": ["!**/coverage", "!**/next-env.d.ts"]
+		"includes": ["!**/coverage", "!**/next-env.d.ts", "!**/out"]
 	},
 	"linter": {
 		"rules": {
