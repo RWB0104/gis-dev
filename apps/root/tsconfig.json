@@ -1,4 +1,8 @@
 {
+	"compilerOptions": {
+		// next dev가 생성하는 .next/dev/types에 안 쓰는 import가 있다. 앱 코드의 미사용 검사는 Biome이 한다.
+		"noUnusedLocals": false
+	},
 	"exclude": ["node_modules"],
 	"extends": ["@gis-dev/typescript-pack/nextjs.json"],
 	"include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts", ".next/dev/types/**/*.ts", "**/*.mts"]
