@@ -1,0 +1,118 @@
+# This workflow will do a clean installation of node dependencies, cache/restore them, build the source code and run tests across different versions of node
+# For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-nodejs
+
+name: Deploy CI/CD
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: 'release version'
+        required: true
+        default: 'patch'
+        type: choice
+        options:
+          - major
+          - minor
+          - patch
+
+jobs:
+  set-dependencies:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [24.x]
+        # See supported Node.js release schedule at https://nodejs.org/en/about/releases/
+
+    steps:
+      - name: Repository Checkout
+        uses: actions/checkout@v4
+
+      - name: Use Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - uses: pnpm/action-setup@v4
+
+      - name: Cache dependencies
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-node-gis-dev-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: ${{ runner.os }}-node-gis-dev
+
+      - name: Dependencies Install
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: pnpm install
+
+  deploy:
+    needs: set-dependencies
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [24.x]
+        # See supported Node.js release schedule at https://nodejs.org/en/about/releases/
+
+    steps:
+      - name: Repository Checkout
+        uses: actions/checkout@v4
+
+      - name: Use Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Cache dependencies
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-node-gis-dev-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: ${{ runner.os }}-node-gis-dev
+
+      - name: Configure git identity
+        run: |
+          git config --global user.email "psj2716@gmail.com"
+          git config --global user.name "RWB0104-actions"
+
+      - name: bump @gis-dev/root
+        run: |
+          cd apps/root
+          pnpm version ${{ inputs.bump }} --no-git-tag-version
+          cd ../../
+
+      - name: Generate Open API
+        run: pnpm api
+
+      - name: Build
+        run: pnpm build
+
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: release
+          publish_dir: apps/root/out
+          destination_dir: docs
+          commit_message: ':rocket: ${{ github.ref_name }}'
+
+      - name: Get @gis-dev/root version
+        id: version
+        run: |
+          echo "VERSION=$(node -p "require('./apps/root/package.json').version")" >> $GITHUB_OUTPUT
+
+      - name: taging @gis-dev/root v${{ steps.version.outputs.VERSION }}
+        run: |
+          git fetch origin ${{ github.ref_name }} --depth=1 --no-tags
+          git rebase origin/${{ github.ref_name }} --autostash
+          git add .
+          git commit -m "chore: 🔖 @gis-dev/root v${{ steps.version.outputs.VERSION }}"
+          git tag -a v${{ steps.version.outputs.VERSION }} -m "v${{ steps.version.outputs.VERSION }}"
+          git push
+          git push --tags
