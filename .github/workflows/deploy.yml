@@ -15,6 +15,9 @@ on:
           - major
           - minor
           - patch
+          - premajor
+          - preminor
+          - prerelease
 
 jobs:
   set-dependencies:
