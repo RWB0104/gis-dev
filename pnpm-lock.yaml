@@ -123,6 +123,9 @@ importers:
       '@gis-dev/shadcn-ui-pack':
         specifier: workspace:*
         version: link:../../global-ui-group/shadcn-ui-pack
+      '@gis-dev/store-pack':
+        specifier: workspace:*
+        version: link:../../external-group/store-pack
       '@gis-dev/util-pack':
         specifier: workspace:*
         version: link:../../repo-group/util-pack
