@@ -89,5 +89,13 @@
 	},
 	"service": {
 		"subtitle": "OpenLayers와 GeoServer를 활용하여 만든 GIS 기능 예제 모음. WMS·WFS 레이어, 피처 편집, 클러스터·히트맵, WFS-T 트랜잭션을 브라우저에서 바로 실행해 볼 수 있습니다."
+	},
+	"settings": {
+		"dark": "다크",
+		"language": "언어",
+		"light": "라이트",
+		"system": "시스템",
+		"theme": "테마",
+		"title": "설정"
 	}
 }

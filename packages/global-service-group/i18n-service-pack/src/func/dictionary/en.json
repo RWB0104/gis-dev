@@ -41,5 +41,13 @@
 	},
 	"service": {
 		"subtitle": "GIS feature examples built with OpenLayers and GeoServer. Try WMS/WFS layers, feature editing, clustering, heatmaps, and WFS-T transactions right in your browser."
+	},
+	"settings": {
+		"dark": "Dark",
+		"language": "Language",
+		"light": "Light",
+		"system": "System",
+		"theme": "Theme",
+		"title": "Settings"
 	}
 }
