@@ -20,6 +20,8 @@ import { useMap } from '@gis-dev/openlayers-service-pack/hooks/map';
 import { Button } from '@gis-dev/shadcn-ui-pack/components/ui/button';
 import { cn } from '@gis-dev/shadcn-ui-pack/lib/utils';
 
+import SettingsPopover from '#/organism/global/SettingsPopover';
+
 const CROSS_HAIR_CLS = cn('-translate-1/2 pointer-events-none absolute top-1/2 left-1/2 z-10 bg-neutral-500/70');
 
 export interface MapProviderProps extends DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement> {
@@ -67,7 +69,7 @@ export default function MapProvider({ options, className, children, ...props }: 
 				{...props}
 			>
 				<Button
-					className="absolute top-2 left-2 z-10"
+					className="absolute top-2 left-2 z-10 size-9"
 					nativeButton={false}
 					render={
 						<Link href={`/${locale}`}>
@@ -76,6 +78,8 @@ export default function MapProvider({ options, className, children, ...props }: 
 					}
 					variant="secondary"
 				/>
+
+				<SettingsPopover className="absolute top-12 left-2 z-10" />
 
 				<div className={cn(CROSS_HAIR_CLS, 'h-0.5 w-4')} />
 				<div className={cn(CROSS_HAIR_CLS, 'h-4 w-0.5')} />

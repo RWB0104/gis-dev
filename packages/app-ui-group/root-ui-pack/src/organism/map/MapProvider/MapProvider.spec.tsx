@@ -24,6 +24,10 @@ vi.mock('next-intl', () => ({
 	useLocale: vi.fn()
 }));
 
+vi.mock('#/organism/global/SettingsPopover', () => ({
+	default: ({ className }: { className?: string }) => <div className={className} data-testid="SettingsPopover" />
+}));
+
 const mockedUseMap = vi.mocked(useMap);
 const mockedUseLocale = vi.mocked(useLocale);
 
@@ -113,6 +117,12 @@ describe('[@gis-dev/root-ui-pack] MapProvider', () => {
 
 		expect(link).toHaveAttribute('href', `/${locale}`);
 		expect(screen.getByTestId('MapProvider')).toContainElement(link);
+	});
+
+	it('설정 버튼을 뒤로가기 버튼 아래에 둔다', () => {
+		render(<MapProvider />);
+
+		expect(screen.getByTestId('SettingsPopover')).toHaveClass('top-12', 'left-2');
 	});
 
 	it('십자선 가이드를 가로/세로 두 개 렌더링한다', () => {

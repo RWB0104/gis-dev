@@ -21,6 +21,10 @@ vi.mock('#/molecule/PageLinkSection', () => ({
 	)
 }));
 
+vi.mock('#/organism/global/SettingsPopover', () => ({
+	default: ({ className }: { className?: string }) => <div className={className} data-testid="SettingsPopover" />
+}));
+
 const mockedGetLinkGroups = vi.mocked(getLinkGroups);
 
 const GROUPS = [
@@ -61,6 +65,12 @@ describe('[@gis-dev/root-ui-pack] HomePage', () => {
 		await renderPage();
 
 		expect(screen.getByRole('heading', { level: 1, name: 'OpenLayers Playground' })).toBeInTheDocument();
+	});
+
+	it('설정 버튼을 렌더링한다', async () => {
+		await renderPage();
+
+		expect(screen.getByTestId('SettingsPopover')).toBeInTheDocument();
 	});
 
 	it('링크 그룹마다 섹션을 렌더링한다', async () => {

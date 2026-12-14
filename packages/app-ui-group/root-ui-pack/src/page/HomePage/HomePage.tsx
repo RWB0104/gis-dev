@@ -13,6 +13,7 @@ import { cn } from '@gis-dev/shadcn-ui-pack/lib/utils';
 import { SERVICE_TITLE } from '@gis-dev/util-pack/const';
 
 import PageLinkSection from '#/molecule/PageLinkSection';
+import SettingsPopover from '#/organism/global/SettingsPopover';
 
 const spaceGrotesk = Space_Grotesk({
 	subsets: ['latin'],
@@ -31,7 +32,11 @@ export default async function HomePage(): Promise<React.JSX.Element> {
 	return (
 		<main className="mx-auto flex max-w-5xl flex-col gap-8 px-4 py-8" data-testid="HomePage">
 			<header className="flex flex-col gap-2">
-				<Image alt={SERVICE_TITLE} height={48} src="/gis-dev/icon.svg" width={48} />
+				<div className="flex items-start justify-between">
+					<Image alt={SERVICE_TITLE} height={48} src="/gis-dev/icon.svg" width={48} />
+
+					<SettingsPopover />
+				</div>
 
 				<h1 className={cn('font-bold text-2xl', spaceGrotesk.className)}>{SERVICE_TITLE}</h1>
 			</header>
